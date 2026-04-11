@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ScoutIQ — O Celeiro do Futebol Brasileiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #05080f;
+  --surface: #0b1221;
+  --surface2: #0d1628;
+  --border: #142035;
+  --accent: #00d4ff;
+  --accent2: #8b5cf6;
+  --orange: #f97316;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --muted: #4a6080;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);overflow-x:hidden;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;background:rgba(5,8,15,0.9);backdrop-filter:blur(12px);border-bottom:1px solid #ffffff08;}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:5px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:28px;align-items:center;}
+.nav-links a{font-size:13px;color:var(--muted);text-decoration:none;letter-spacing:0.5px;transition:color 0.2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-cta{background:linear-gradient(135deg,var(--accent),#0099bb);color:#000;border:none;border-radius:8px;padding:9px 20px;font-weight:700;font-size:12px;letter-spacing:0.5px;cursor:pointer;text-decoration:none;transition:opacity 0.2s;}
+.nav-cta:hover{opacity:0.9;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;padding:120px 40px 80px;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(#142035 1px,transparent 1px),linear-gradient(90deg,#142035 1px,transparent 1px);background-size:60px 60px;opacity:0.2;}
+.hero-glow{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,#00d4ff12 0%,transparent 70%);pointer-events:none;}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:900px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:#00d4ff12;border:1px solid #00d4ff25;border-radius:100px;padding:6px 16px;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;animation:fadeUp 0.6s ease both;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,8vw,96px);letter-spacing:4px;line-height:0.95;margin-bottom:24px;animation:fadeUp 0.6s 0.1s ease both;}
+.hero-title span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:clamp(16px,2vw,20px);color:var(--muted);line-height:1.7;max-width:640px;margin:0 auto 40px;animation:fadeUp 0.6s 0.2s ease both;}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fadeUp 0.6s 0.3s ease both;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#0099bb);color:#000;border:none;border-radius:10px;padding:14px 32px;font-weight:700;font-size:14px;letter-spacing:0.5px;cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-block;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px #00d4ff30;}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid #ffffff20;border-radius:10px;padding:14px 32px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-block;}
+.btn-ghost:hover{background:#ffffff08;border-color:#ffffff40;}
+.hero-stats{display:flex;gap:40px;justify-content:center;margin-top:60px;flex-wrap:wrap;animation:fadeUp 0.6s 0.4s ease both;}
+.hero-stat{text-align:center;}
+.hero-stat-num{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-stat-lbl{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+
+/* SCROLL TICKER */
+.ticker{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 0;overflow:hidden;white-space:nowrap;}
+.ticker-inner{display:inline-flex;gap:60px;animation:ticker 20s linear infinite;}
+.ticker-item{font-size:12px;color:var(--muted);letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+.ticker-item span{color:var(--accent);font-weight:700;}
+
+/* SECTIONS */
+section{padding:100px 40px;max-width:1200px;margin:0 auto;}
+.section-label{font-size:11px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:12px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5vw,56px);letter-spacing:3px;line-height:1;margin-bottom:16px;color:#f8fafc;}
+.section-sub{font-size:16px;color:var(--muted);line-height:1.7;max-width:560px;margin-bottom:48px;}
+
+/* PROBLEM */
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.problem-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;position:relative;overflow:hidden;}
+.problem-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#ef444408,transparent);pointer-events:none;}
+.problem-icon{font-size:32px;margin-bottom:14px;}
+.problem-title{font-size:15px;font-weight:700;margin-bottom:8px;color:#f1f5f9;}
+.problem-desc{font-size:13px;color:var(--muted);line-height:1.6;}
+.problem-tag{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:5px;font-size:10px;font-weight:700;background:#ef444412;color:var(--red);border:1px solid #ef444425;}
+
+/* SOLUTION */
+.solution-wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.solution-mockup{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.mockup-header{background:var(--surface2);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:8px;}
+.mockup-dots{display:flex;gap:5px;}
+.mockup-dot{width:10px;height:10px;border-radius:50%;}
+.mockup-body{padding:20px;}
+.athlete-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;margin-bottom:8px;background:#ffffff04;border:1px solid transparent;transition:all 0.2s;cursor:pointer;}
+.athlete-row:hover{background:#00d4ff08;border-color:#00d4ff20;}
+.athlete-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.athlete-info{flex:1;}
+.athlete-name-el{font-size:13px;font-weight:600;color:#f1f5f9;}
+.athlete-pos{font-size:11px;color:var(--muted);}
+.score-bar{display:flex;align-items:center;gap:8px;}
+.score-num{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;}
+.bar-track{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--border);border-radius:16px;overflow:hidden;}
+.feature-card{background:var(--bg);padding:32px;transition:background 0.2s;}
+.feature-card:hover{background:var(--surface);}
+.feature-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px;}
+.feature-title{font-size:16px;font-weight:700;margin-bottom:8px;color:#f1f5f9;}
+.feature-desc{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* VITRINE PREVIEW */
+.vitrine-section{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;margin:0 auto;}
+.filter-bar{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.filter-chip{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.15s;background:transparent;}
+.filter-chip.active{background:#00d4ff18;color:var(--accent);border-color:#00d4ff35;}
+.athletes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.athlete-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;transition:all 0.2s;cursor:pointer;}
+.athlete-card:hover{border-color:#00d4ff40;transform:translateY(-2px);}
+.ac-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.ac-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;}
+.ac-name{font-size:13px;font-weight:700;color:#f1f5f9;line-height:1.2;}
+.ac-pos{font-size:10px;color:var(--muted);}
+.ac-score-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.ac-score-num{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;}
+.ac-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.ac-fill{height:100%;border-radius:2px;}
+.ac-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+.ac-stat{text-align:center;background:var(--surface);border-radius:6px;padding:6px 4px;}
+.ac-stat-val{font-size:14px;font-weight:700;color:#f1f5f9;}
+.ac-stat-lbl{font-size:9px;color:var(--muted);}
+.ac-views{font-size:10px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:4px;}
+.medal{font-size:14px;}
+
+/* PROOF */
+.proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.proof-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;}
+.stars{color:var(--yellow);font-size:14px;margin-bottom:12px;letter-spacing:2px;}
+.proof-text{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:16px;font-style:italic;}
+.proof-author{display:flex;align-items:center;gap:10px;}
+.proof-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.proof-name{font-size:13px;font-weight:600;color:#f1f5f9;}
+.proof-role{font-size:11px;color:var(--muted);}
+
+/* CHARTS SECTION */
+.charts-wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;}
+.chart-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:16px;}
+.chart-box{position:relative;height:200px;}
+
+/* PRICING */
+.pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.pricing-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;position:relative;transition:all 0.2s;}
+.pricing-card.featured{border-color:var(--accent);background:linear-gradient(135deg,#00d4ff08,var(--surface));}
+.pricing-card:hover{transform:translateY(-4px);}
+.pricing-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--accent),#0099bb);color:#000;border-radius:100px;padding:4px 14px;font-size:10px;font-weight:700;letter-spacing:1px;white-space:nowrap;}
+.pricing-profile{font-size:10px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:8px;}
+.pricing-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;margin-bottom:4px;}
+.pricing-price{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:2px;line-height:1;margin-bottom:4px;}
+.pricing-price span{font-size:14px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;letter-spacing:0;}
+.pricing-features{margin:16px 0;display:flex;flex-direction:column;gap:8px;}
+.pricing-feature{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;}
+.pricing-feature::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+.pricing-btn{width:100%;padding:10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:none;margin-top:8px;transition:all 0.2s;}
+.pricing-btn.primary{background:linear-gradient(135deg,var(--accent),#0099bb);color:#000;}
+.pricing-btn.ghost{background:transparent;color:var(--accent);border:1px solid #00d4ff40;}
+.pricing-btn:hover{opacity:0.9;transform:translateY(-1px);}
+
+/* TABS PRICING */
+.pricing-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:40px;}
+.ptab{padding:8px 20px;border-radius:8px;border:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);background:transparent;transition:all 0.2s;}
+.ptab.active{background:#00d4ff18;color:var(--accent);border-color:#00d4ff35;}
+
+/* CTA */
+.cta-section{text-align:center;padding:100px 40px;position:relative;overflow:hidden;}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:400px;background:radial-gradient(ellipse,#00d4ff0a 0%,transparent 70%);pointer-events:none;}
+.cta-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,7vw,80px);letter-spacing:4px;line-height:0.95;margin-bottom:20px;}
+.cta-sub{font-size:18px;color:var(--muted);max-width:500px;margin:0 auto 40px;line-height:1.6;}
+.cta-urgency{font-size:12px;color:var(--muted);margin-top:16px;letter-spacing:1px;}
+.cta-urgency span{color:var(--orange);font-weight:700;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px;text-align:center;}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:5px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+.footer-sub{font-size:11px;color:var(--muted);letter-spacing:2px;}
+
+/* TAGS */
+.tag{padding:3px 10px;border-radius:6px;font-size:10px;font-weight:700;border:1px solid;}
+.tag-accent{background:#00d4ff12;color:var(--accent);border-color:#00d4ff25;}
+.tag-green{background:#10b98112;color:var(--green);border-color:#10b98125;}
+.tag-orange{background:#f9731612;color:var(--orange);border-color:#f9731625;}
+.tag-purple{background:#8b5cf612;color:var(--accent2);border-color:#8b5cf625;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+@keyframes countUp{from{opacity:0;}to{opacity:1;}}
+
+.reveal{opacity:0;transform:translateY(30px);transition:all 0.7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* DIVIDER */
+.full-bleed{max-width:100%;margin:0;padding:100px 40px;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav{padding:14px 20px;}
+  .nav-links{display:none;}
+  section{padding:60px 20px;}
+  .problem-grid,.proof-grid,.features-grid,.charts-wrap{grid-template-columns:1fr;}
+  .solution-wrap{grid-template-columns:1fr;}
+  .pricing-grid{grid-template-columns:1fr 1fr;}
+  .athletes-grid{grid-template-columns:1fr;}
+  .hero{padding:100px 20px 60px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ScoutIQ</div>
+  <div class="nav-links">
+    <a href="#problema">O Problema</a>
+    <a href="#vitrine">Vitrine</a>
+    <a href="#como-funciona">Como Funciona</a>
+    <a href="#precos">Planos</a>
+    <a href="https://loginscout.lovable.app" class="nav-cta">Começar Grátis</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="max-width:100%;padding-left:40px;padding-right:40px;">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🇧🇷 O Celeiro do Futebol Brasileiro</div>
+    <h1 class="hero-title">O TALENTO<br><span>EXISTE.</span><br>O MUNDO<br>PRECISA VER.</h1>
+    <p class="hero-sub">ScoutIQ é a plataforma que conecta atletas de base, scouts profissionais, clubes e empresários — com dados reais, análise por IA e um ranking que coloca cada talento no seu lugar.</p>
+    <div class="hero-btns">
+      <a href="https://loginscout.lovable.app" class="btn-primary">Cadastrar Grátis Agora</a>
+      <a href="#vitrine" class="btn-ghost">Ver Vitrine de Talentos</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="500">0</div>
+        <div class="hero-stat-lbl">Atletas cadastrados</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="12">0</div>
+        <div class="hero-stat-lbl">Categorias de base</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="97">0</div>
+        <div class="hero-stat-lbl">% de margem do produto</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="26">0</div>
+        <div class="hero-stat-lbl">Estados cobertos</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker">
+    <div class="ticker-item">🏆 Sub-9 ao Profissional <span>·</span></div>
+    <div class="ticker-item">📊 ScoutIQ Score em tempo real <span>·</span></div>
+    <div class="ticker-item">🤖 Análise de vídeo por IA <span>·</span></div>
+    <div class="ticker-item">🔍 Vitrine de Talentos Nacional <span>·</span></div>
+    <div class="ticker-item">🏟️ Clubes encontram talentos <span>·</span></div>
+    <div class="ticker-item">💼 Empresários gerenciam atletas <span>·</span></div>
+    <div class="ticker-item">📱 Funciona como app no celular <span>·</span></div>
+    <div class="ticker-item">🇧🇷 Feito para o futebol brasileiro <span>·</span></div>
+    <div class="ticker-item">🏆 Sub-9 ao Profissional <span>·</span></div>
+    <div class="ticker-item">📊 ScoutIQ Score em tempo real <span>·</span></div>
+    <div class="ticker-item">🤖 Análise de vídeo por IA <span>·</span></div>
+    <div class="ticker-item">🔍 Vitrine de Talentos Nacional <span>·</span></div>
+    <div class="ticker-item">🏟️ Clubes encontram talentos <span>·</span></div>
+    <div class="ticker-item">💼 Empresários gerenciam atletas <span>·</span></div>
+    <div class="ticker-item">📱 Funciona como app no celular <span>·</span></div>
+    <div class="ticker-item">🇧🇷 Feito para o futebol brasileiro <span>·</span></div>
+  </div>
+</div>
+
+<!-- PROBLEMA -->
+<section id="problema" class="reveal">
+  <div class="section-label">O Problema</div>
+  <h2 class="section-title">POR QUE OS TALENTOS<br>SOMEM SEM SER VISTOS?</h2>
+  <p class="section-sub">Todos os anos, centenas de jogadores com potencial ficam invisíveis. Não por falta de talento — por falta de visibilidade e dados.</p>
+  <div class="problem-grid">
+    <div class="problem-card reveal">
+      <div class="problem-icon">📋</div>
+      <div class="problem-title">Dados em planilhas e cadernos</div>
+      <div class="problem-desc">Scouts ainda usam Excel, WhatsApp e cadernos para registrar desempenho. Dados valiosos perdidos sem estrutura.</div>
+      <div class="problem-tag">Problema real</div>
+    </div>
+    <div class="problem-card reveal">
+      <div class="problem-icon">👁️</div>
+      <div class="problem-title">Atleta invisível para o mercado</div>
+      <div class="problem-desc">Sem uma plataforma centralizada, o talento de base não chega a clubes e empresários que poderiam contratá-lo.</div>
+      <div class="problem-tag">Problema real</div>
+    </div>
+    <div class="problem-card reveal">
+      <div class="problem-icon">🎥</div>
+      <div class="problem-title">Vídeo sem análise técnica</div>
+      <div class="problem-desc">Pais gravam jogos mas não conseguem extrair dados técnicos. O vídeo fica no celular sem gerar valor.</div>
+      <div class="problem-tag">Problema real</div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUÇÃO -->
+<div class="full-bleed" id="como-funciona">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="solution-wrap reveal">
+      <div>
+        <div class="section-label">A Solução</div>
+        <h2 class="section-title">INTELIGÊNCIA QUE<br>TRANSFORMA JOGO<br><span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">EM OPORTUNIDADE</span></h2>
+        <p style="font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:24px;">O ScoutIQ captura cada jogo, analisa com IA, gera um Score oficial e coloca o atleta numa vitrine acessada por clubes e empresários de todo o Brasil.</p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:32px;height:32px;border-radius:8px;background:#00d4ff18;border:1px solid #00d4ff30;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">🎥</div>
+            <div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:3px;">Análise de vídeo por IA Gemini</div>
+              <div style="font-size:12px;color:var(--muted);">Cole o link do jogo. A IA analisa, identifica o atleta e gera estatísticas automáticas.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:32px;height:32px;border-radius:8px;background:#10b98118;border:1px solid #10b98130;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">📊</div>
+            <div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:3px;">ScoutIQ Score automático</div>
+              <div style="font-size:12px;color:var(--muted);">Fórmula composta com 6 indicadores. Score atualiza após cada jogo registrado.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:32px;height:32px;border-radius:8px;background:#8b5cf618;border:1px solid #8b5cf630;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">🌟</div>
+            <div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:3px;">Vitrine de Talentos Nacional</div>
+              <div style="font-size:12px;color:var(--muted);">Ranking público por posição, categoria e estado. Clubes filtram e encontram o atleta certo.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:32px;height:32px;border-radius:8px;background:#f9731618;border:1px solid #f9731630;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">📩</div>
+            <div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:3px;">Contato direto com o scout</div>
+              <div style="font-size:12px;color:var(--muted);">Clube interessado envia proposta diretamente pelo app. Scout recebe e responde.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="solution-mockup">
+        <div class="mockup-header">
+          <div class="mockup-dots">
+            <div class="mockup-dot" style="background:#ef4444;"></div>
+            <div class="mockup-dot" style="background:#f59e0b;"></div>
+            <div class="mockup-dot" style="background:#10b981;"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);letter-spacing:1px;margin-left:8px;">SCOUTIQ — VITRINE DE TALENTOS</div>
+        </div>
+        <div class="mockup-body">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Top Volantes · Sub-17 · São Paulo</div>
+          <div class="athlete-row">
+            <div class="athlete-avatar" style="background:#f59e0b20;color:var(--yellow);">🥇</div>
+            <div class="athlete-info">
+              <div class="athlete-name-el">Rafael Moreira</div>
+              <div class="athlete-pos">Volante · Palmeiras SP · 16 anos</div>
+            </div>
+            <div class="score-bar" style="width:100px;">
+              <div class="score-num" style="color:var(--yellow);">91</div>
+              <div class="bar-track"><div class="bar-fill" style="width:91%;background:var(--yellow);"></div></div>
+            </div>
+          </div>
+          <div class="athlete-row">
+            <div class="athlete-avatar" style="background:#00d4ff20;color:var(--accent);">🥈</div>
+            <div class="athlete-info">
+              <div class="athlete-name-el">Lucas Santana</div>
+              <div class="athlete-pos">Volante · Corinthians · 16 anos</div>
+            </div>
+            <div class="score-bar" style="width:100px;">
+              <div class="score-num" style="color:var(--accent);">84</div>
+              <div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--accent);"></div></div>
+            </div>
+          </div>
+          <div class="athlete-row">
+            <div class="athlete-avatar" style="background:#10b98120;color:var(--green);">🥉</div>
+            <div class="athlete-info">
+              <div class="athlete-name-el">Mateus Oliveira</div>
+              <div class="athlete-pos">Volante · Santos · 17 anos</div>
+            </div>
+            <div class="score-bar" style="width:100px;">
+              <div class="score-num" style="color:var(--green);">78</div>
+              <div class="bar-track"><div class="bar-fill" style="width:78%;background:var(--green);"></div></div>
+            </div>
+          </div>
+          <div class="athlete-row">
+            <div class="athlete-avatar" style="background:#4a608020;color:var(--muted);">4</div>
+            <div class="athlete-info">
+              <div class="athlete-name-el">Thiago Fernandes</div>
+              <div class="athlete-pos">Volante · São Paulo · 15 anos</div>
+            </div>
+            <div class="score-bar" style="width:100px;">
+              <div class="score-num" style="color:var(--muted);">71</div>
+              <div class="bar-track"><div class="bar-fill" style="width:71%;background:var(--muted);"></div></div>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:10px;background:#00d4ff08;border:1px solid #00d4ff20;border-radius:8px;font-size:11px;color:var(--accent);">
+            👁️ <strong>28 clubes</strong> visualizaram perfis nesta semana · 3 solicitações de contato enviadas
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VITRINE INTERATIVA -->
+<section id="vitrine" class="reveal" style="max-width:1200px;">
+  <div class="section-label">Vitrine de Talentos</div>
+  <h2 class="section-title">O BANCO DE DADOS<br>DO FUTEBOL DE BASE</h2>
+  <p class="section-sub">Filtre por posição, categoria, estado e ScoutIQ Score. Encontre o atleta certo em segundos.</p>
+  <div class="vitrine-section">
+    <div class="filter-bar">
+      <div class="filter-chip active">Todas posições</div>
+      <div class="filter-chip">Volante</div>
+      <div class="filter-chip">Atacante</div>
+      <div class="filter-chip">Meia</div>
+      <div class="filter-chip active">Sub-17</div>
+      <div class="filter-chip">Sub-15</div>
+      <div class="filter-chip">Sub-13</div>
+      <div class="filter-chip active">São Paulo</div>
+      <div class="filter-chip">Score 80+</div>
+      <div class="filter-chip">Com vídeo ✅</div>
+    </div>
+    <div class="athletes-grid">
+      <div class="athlete-card">
+        <div class="ac-top">
+          <div class="ac-avatar" style="background:#f59e0b20;color:var(--yellow);">RM</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="medal">🥇</span><div class="ac-name">Rafael Moreira</div></div>
+            <div class="ac-pos">Volante · Sub-17 · Palmeiras SP</div>
+          </div>
+        </div>
+        <div class="ac-score-row">
+          <div class="ac-score-num" style="color:var(--yellow);">91</div>
+          <div class="ac-bar"><div class="ac-fill" style="width:91%;background:var(--yellow);"></div></div>
+        </div>
+        <div class="ac-stats">
+          <div class="ac-stat"><div class="ac-stat-val" style="color:var(--green);">8</div><div class="ac-stat-lbl">Gols</div></div>
+          <div class="ac-stat"><div class="ac-stat-val" style="color:var(--yellow);">12</div><div class="ac-stat-lbl">Assists</div></div>
+          <div class="ac-stat"><div class="ac-stat-val">8.4</div><div class="ac-stat-lbl">Nota</div></div>
+        </div>
+        <div class="ac-views">👁️ 28 views · 📹 6 vídeos</div>
+      </div>
+      <div class="athlete-card">
+        <div class="ac-top">
+          <div class="ac-avatar" style="background:#00d4ff20;color:var(--accent);">LS</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="medal">🥈</span><div class="ac-name">Lucas Santana</div></div>
+            <div class="ac-pos">Volante · Sub-17 · Corinthians</div>
+          </div>
+        </div>
+        <div class="ac-score-row">
+          <div class="ac-score-num" style="color:var(--accent);">84</div>
+          <div class="ac-bar"><div class="ac-fill" style="width:84%;background:var(--accent);"></div></div>
+        </div>
+        <div class="ac-stats">
+          <div class="ac-stat"><div class="ac-stat-val" style="color:var(--green);">5</div><div class="ac-stat-lbl">Gols</div></div>
+          <div class="ac-stat"><div class="ac-stat-val" style="color:var(--yellow);">8</div><div class="ac-stat-lbl">Assists</div></div>
+          <div class="ac-stat"><div class="ac-stat-val">8.1</div><div class="ac-stat-lbl">Nota</div></div>
+        </div>
+        <div class="ac-views">👁️ 19 views · 📹 4 vídeos</div>
+      </div>
+      <div class="athlete-card">
+        <div class="ac-top">
+          <div class="ac-avatar" style="background:#10b98120;color:var(--green);">MO</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="medal">🥉</span><div class="ac-name">Mateus Oliveira</div></div>
+            <div class="ac-pos">Volante · Sub-17 · Santos</div>
+          </div>
+        </div>
+        <div class="ac-score-row">
+          <div class="ac-score-num" style="color:var(--green);">78</div>
+          <div class="ac-bar"><div class="ac-fill" style="width:78%;background:var(--green);"></div></div>
+        </div>
+        <div class="ac-stats">
+          <div class="ac-stat"><div class="ac-stat-val" style="color:var(--green);">3</div><div class="ac-stat-lbl">Gols</div></div>
+          <div class="ac-stat"><div class="ac-stat-val" style="color:var(--yellow);">6</div><div class="ac-stat-lbl">Assists</div></div>
+          <div class="ac-stat"><div class="ac-stat-val">7.8</div><div class="ac-stat-lbl">Nota</div></div>
+        </div>
+        <div class="ac-views">👁️ 14 views · 📹 3 vídeos</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <a href="https://loginscout.lovable.app" class="btn-primary" style="font-size:13px;padding:12px 28px;">Ver Vitrine Completa →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="full-bleed reveal">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-label">Funcionalidades</div>
+    <h2 class="section-title" style="margin-bottom:40px;">TUDO QUE O MERCADO<br>DE TALENTO PRECISA</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#00d4ff18;">🤖</div>
+        <div class="feature-title">Análise de vídeo por IA</div>
+        <div class="feature-desc">Cole o link do YouTube. O Gemini AI assiste, identifica o atleta pela camisa e gera estatísticas automáticas. Sem digitar nada.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#10b98118;">📊</div>
+        <div class="feature-title">ScoutIQ Score em tempo real</div>
+        <div class="feature-desc">Fórmula proprietária com 6 indicadores: nota média, performance, consistência, análises IA, completude e vídeos. Atualiza sozinho.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#8b5cf618;">🌟</div>
+        <div class="feature-title">Vitrine de Talentos Nacional</div>
+        <div class="feature-desc">Ranking público por posição, categoria (Sub-9 ao Profissional) e estado. Filtros avançados para clubes e empresários.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#f9731618;">📩</div>
+        <div class="feature-title">Contato direto — em breve</div>
+        <div class="feature-desc">Clube encontra o talento na Vitrine e sinaliza interesse ao scout responsável. Tudo dentro da plataforma, sem sair do app.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#f59e0b18;">📄</div>
+        <div class="feature-title">Relatórios profissionais</div>
+        <div class="feature-desc">Relatório técnico em PDF para clube, atletA e empresário. Gerado automaticamente com todos os dados e análise IA.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#ef444418;">🔒</div>
+        <div class="feature-title">Comunidade verificada</div>
+        <div class="feature-desc">Só quem é, entra. Cada perfil acessa apenas o que é seu. Atleta, scout, clube e empresário — cada um no seu espaço.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DADOS E GRÁFICOS -->
+<section class="reveal" style="max-width:1200px;">
+  <div class="section-label">Dados do Mercado</div>
+  <h2 class="section-title">POR QUE O MERCADO<br>PRECISA DO SCOUTIQ</h2>
+  <p class="section-sub">O Brasil é o maior exportador de futebol do mundo. Mas o processo de descoberta de talentos ainda é artesanal.</p>
+  <div class="charts-wrap">
+    <div class="chart-card">
+      <div class="chart-title">Atletas de base no Brasil por categoria</div>
+      <div class="chart-box"><canvas id="chart1" role="img" aria-label="Atletas por categoria">Distribuição de atletas por categoria no Brasil.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Exportações de jogadores brasileiros — últimos anos</div>
+      <div class="chart-box"><canvas id="chart2" role="img" aria-label="Exportações de jogadores brasileiros">Jogadores exportados por ano.</canvas></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px;" class="reveal">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--accent);">500K+</div>
+      <div style="font-size:12px;color:var(--muted);">atletas de base registrados no Brasil</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--green);">800+</div>
+      <div style="font-size:12px;color:var(--muted);">clubes profissionais e semi-profissionais</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--yellow);">R$0</div>
+      <div style="font-size:12px;color:var(--muted);">custo para começar a usar o ScoutIQ</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--orange);">97%</div>
+      <div style="font-size:12px;color:var(--muted);">de margem líquida nos planos pagos</div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<div class="full-bleed reveal">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-label">Quem usa</div>
+    <h2 class="section-title" style="margin-bottom:40px;">O QUE DIZEM<br>SOBRE O SCOUTIQ</h2>
+    <div class="proof-grid">
+      <div class="proof-card reveal">
+        <div class="stars">★★★★★</div>
+        <div class="proof-text">"Finalmente consigo ver os dados do meu filho de forma profissional. Antes era só vídeo no celular. Agora tenho relatório técnico completo para mostrar para os clubes."</div>
+        <div class="proof-author">
+          <div class="proof-avatar" style="background:#00d4ff20;color:var(--accent);">CM</div>
+          <div>
+            <div class="proof-name">Carlos Menezes</div>
+            <div class="proof-role">Pai de atleta Sub-15 · São Paulo</div>
+          </div>
+        </div>
+      </div>
+      <div class="proof-card reveal">
+        <div class="stars">★★★★★</div>
+        <div class="proof-text">"Comecei a cadastrar meus atletas na vitrine e em 2 semanas já recebi 3 solicitações de contato de clubes. Isso nunca tinha acontecido com planilha."</div>
+        <div class="proof-author">
+          <div class="proof-avatar" style="background:#10b98120;color:var(--green);">RS</div>
+          <div>
+            <div class="proof-name">Roberto Silva</div>
+            <div class="proof-role">Scout independente · Bahia</div>
+          </div>
+        </div>
+      </div>
+      <div class="proof-card reveal">
+        <div class="stars">★★★★★</div>
+        <div class="proof-text">"Precisávamos de um volante Sub-17 para nossa categoria. Filtrei no ScoutIQ, encontrei 4 candidatos com score acima de 80 e agendamos observações. Produto incrível."</div>
+        <div class="proof-author">
+          <div class="proof-avatar" style="background:#8b5cf620;color:var(--accent2);">AC</div>
+          <div>
+            <div class="proof-name">Alexandre Costa</div>
+            <div class="proof-role">Diretor de Futebol · Clube SP</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section id="precos" class="reveal" style="max-width:1200px;">
+  <div class="section-label">Planos</div>
+  <h2 class="section-title">COMECE GRÁTIS.<br>CRESÇA COM O SCOUTIQ.</h2>
+  <p class="section-sub">Arquibancada, Camarote ou Área VIP. Escolha o seu lugar.</p>
+
+  <div class="pricing-tabs">
+    <button class="ptab active" onclick="showPricing('atleta',this)">⚽ Atleta / Pai</button>
+    <button class="ptab" onclick="showPricing('scout',this)">🔍 Scout</button>
+    <button class="ptab" onclick="showPricing('clube',this)">🏟️ Clube</button>
+    <button class="ptab" onclick="showPricing('empresario',this)">💼 Empresário</button>
+  </div>
+
+  <div id="pricing-display" class="pricing-grid"></div>
+</section>
+
+<!-- CTA FINAL -->
+<div class="cta-section reveal">
+  <div class="cta-glow"></div>
+  <div style="position:relative;z-index:2;">
+    <div class="hero-badge" style="margin:0 auto 24px;">🚀 Cadastro gratuito · Sem cartão de crédito</div>
+    <h2 class="cta-title">SEU ATLETA<br>MERECE<br><span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SER VISTO.</span></h2>
+    <p class="cta-sub">Junte-se ao maior banco de dados de performance de atletas de base do Brasil. Grátis para começar.</p>
+    <div class="hero-btns">
+      <a href="https://loginscout.lovable.app" class="btn-primary" style="font-size:15px;padding:16px 40px;">Criar conta grátis agora</a>
+    </div>
+    <div class="cta-urgency">Cada dia sem o ScoutIQ é um dia que seu atleta fica <span>invisível para o mercado.</span></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ScoutIQ</div>
+  <div class="footer-sub">Football Intelligence · O Celeiro do Futebol Brasileiro</div>
+  <div style="margin-top:16px;font-size:11px;color:var(--muted);">© 2026 ScoutIQ · Todos os direitos reservados</div>
+</footer>
+
+<script>
+// PRICING DATA
+const pricingData = {
+  atleta: [
+    { name:'Free', price:'R$ 0', period:'', features:['1 análise IA por mês','Perfil na Vitrine de Talentos','Dashboard de estatísticas','Radar de habilidades'], btn:'ghost', label:'Criar conta grátis' },
+    { name:'Arquibancada', price:'R$ 29,90', period:'/mês', features:['4 análises IA por mês','Filtros completos na Vitrine','Gráficos de evolução','Histórico de jogos ilimitado'], btn:'ghost', label:'Assinar Arquibancada' },
+    { name:'Camarote', price:'R$ 49,90', period:'/mês', features:['8 análises IA por mês','Relatório PDF profissional','Histórico de análises IA','Pontos de melhora detalhados'], btn:'primary', label:'Assinar Camarote', featured:true, badge:'Mais popular' },
+    { name:'Área VIP', price:'R$ 99,90', period:'/mês', features:['Análises IA ilimitadas','Score destacado no ranking','Perfil premium na Vitrine','Suporte prioritário'], btn:'ghost', label:'Assinar Área VIP' }
+  ],
+  scout: [
+    { name:'Free', price:'R$ 0', period:'', features:['1 análise IA por mês','Até 3 atletas cadastrados','Vitrine básica','Dashboard'], btn:'ghost', label:'Criar conta grátis' },
+    { name:'Arquibancada', price:'R$ 49,90', period:'/mês', features:['4 análises IA por mês','Atletas ilimitados','Contato direto com clubes','Filtros completos na Vitrine'], btn:'ghost', label:'Assinar Arquibancada' },
+    { name:'Camarote', price:'R$ 79,90', period:'/mês', features:['8 análises IA por mês','Relatórios PDF profissionais','Comparação de atletas','Métricas de visibilidade'], btn:'primary', label:'Assinar Camarote', featured:true, badge:'Mais popular' },
+    { name:'Área VIP', price:'R$ 149,90', period:'/mês', features:['Análises IA ilimitadas','Score VIP e destaque na Vitrine','Alertas de clubes interessados','Painel de contatos avançado'], btn:'ghost', label:'Assinar Área VIP' }
+  ],
+  clube: [
+    { name:'Free', price:'R$ 0', period:'', features:['Vitrine básica','1 análise de jogo/mês','Ver perfis de atletas','Dashboard'], btn:'ghost', label:'Criar conta grátis' },
+    { name:'Arquibancada', price:'R$ 99,90', period:'/mês', features:['Filtros completos na Vitrine','Contato direto com scouts','Análise panorâmica de jogos','Favoritar atletas'], btn:'ghost', label:'Assinar Arquibancada' },
+    { name:'Camarote', price:'R$ 199,90', period:'/mês', features:['8 análises de jogo/mês','Relatórios para diretoria','Comparação de atletas','Histórico de contatos'], btn:'primary', label:'Assinar Camarote', featured:true, badge:'Recomendado' },
+    { name:'Área VIP', price:'R$ 399,90', period:'/mês', features:['Análises ilimitadas','Acesso total à Vitrine','API de integração','Suporte dedicado'], btn:'ghost', label:'Assinar Área VIP' }
+  ],
+  empresario: [
+    { name:'Free', price:'R$ 0', period:'', features:['Vitrine básica','1 análise/mês','Ver perfis','Dashboard'], btn:'ghost', label:'Criar conta grátis' },
+    { name:'Arquibancada', price:'R$ 79,90', period:'/mês', features:['Filtros completos','Análise multi-atleta (até 3)','Contato direto','Favoritar atletas'], btn:'ghost', label:'Assinar Arquibancada' },
+    { name:'Camarote', price:'R$ 129,90', period:'/mês', features:['8 análises/mês','Até 5 atletas por análise','Resumo para negociação','Histórico completo'], btn:'primary', label:'Assinar Camarote', featured:true, badge:'Mais popular' },
+    { name:'Área VIP', price:'R$ 249,90', period:'/mês', features:['Análises ilimitadas','Atletas ilimitados por análise','Relatórios de mercado','Prioridade no ranking'], btn:'ghost', label:'Assinar Área VIP' }
+  ]
+};
+
+function showPricing(profile, btn) {
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const plans = pricingData[profile];
+  document.getElementById('pricing-display').innerHTML = plans.map(p=>`
+    <div class="pricing-card ${p.featured?'featured':''}">
+      ${p.badge?`<div class="pricing-badge">${p.badge}</div>`:''}
+      <div class="pricing-name">${p.name}</div>
+      <div class="pricing-price">${p.price}<span>${p.period}</span></div>
+      <div class="pricing-features">
+        ${p.features.map(f=>`<div class="pricing-feature">${f}</div>`).join('')}
+      </div>
+      <button class="pricing-btn ${p.btn}" onclick="window.open('https://loginscout.lovable.app','_blank')">${p.label}</button>
+    </div>
+  `).join('');
+}
+showPricing('atleta', null);
+
+// CHARTS
+new Chart(document.getElementById('chart1'), {
+  type:'bar',
+  data:{
+    labels:['Sub-9','Sub-10','Sub-11','Sub-12','Sub-13','Sub-14','Sub-15','Sub-16','Sub-17','Sub-18','Sub-20','Prof.'],
+    datasets:[{
+      label:'Atletas (mil)',
+      data:[12,18,25,32,48,55,62,58,52,45,38,30],
+      backgroundColor:'#00d4ff40',
+      borderColor:'#00d4ff',
+      borderWidth:1.5,
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:'#4a6080',font:{size:10}},grid:{color:'#142035'},autoSkip:false},
+      y:{ticks:{color:'#4a6080',font:{size:10},callback:v=>v+'k'},grid:{color:'#142035'}}
+    }
+  }
+});
+
+new Chart(document.getElementById('chart2'), {
+  type:'bar',
+  data:{
+    labels:['2018','2019','2020','2021','2022','2023','2024'],
+    datasets:[{
+      label:'Jogadores exportados',
+      data:[1212,1420,1190,1380,1620,1890,2100],
+      backgroundColor:'#8b5cf640',
+      borderColor:'#8b5cf6',
+      borderWidth:1.5,
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:'#4a6080',font:{size:10}},grid:{color:'#142035'}},
+      y:{ticks:{color:'#4a6080',font:{size:10}},grid:{color:'#142035'}}
+    }
+  }
+});
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// COUNT UP
+function countUp(el, target) {
+  let current = 0;
+  const step = Math.ceil(target / 60);
+  const timer = setInterval(()=>{
+    current = Math.min(current + step, target);
+    el.textContent = current + (target > 50 ? '' : '');
+    if(current >= target) clearInterval(timer);
+  }, 25);
+}
+const countObserver = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const target = parseInt(e.target.dataset.count);
+      countUp(e.target, target);
+      countObserver.unobserve(e.target);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('[data-count]').forEach(el=>countObserver.observe(el));
+
+// FILTER CHIPS INTERACTION
+document.querySelectorAll('.filter-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{chip.classList.toggle('active');});
+});
+</script>
+</body>
+</html>
